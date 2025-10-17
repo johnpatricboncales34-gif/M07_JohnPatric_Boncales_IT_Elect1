@@ -12,14 +12,41 @@ import {
   Image,
 } from 'react-native';
 
+// Use require() for local assets
+const userProfile = require('./image/IMG_20250213_154854_479.webp');
+const otherProfile = require('./image/IMG20210626124002.jpg');
+
 const MyFlatList = ({ messages }) => {
   return (
     <FlatList
       data={messages}
       keyExtractor={(item) => item.id.toString()}
       renderItem={({ item }) => (
-        <View style={styles.messageBubble}>
-          <Text style={styles.messageText}>{item.text}</Text>
+        <View
+          style={[
+            styles.messageRow,
+            item.isUser ? styles.userRow : styles.otherRow,
+          ]}
+        >
+          {/* Show profile picture on left for others */}
+          {!item.isUser && (
+            <Image source={otherProfile} style={styles.messageImage} />
+          )}
+
+          {/* Message bubble */}
+          <View
+            style={[
+              styles.messageBubble,
+              item.isUser ? styles.userBubble : styles.otherBubble,
+            ]}
+          >
+            <Text style={styles.messageText}>{item.text}</Text>
+          </View>
+
+          {/* Show profile picture on right for user */}
+          {item.isUser && (
+            <Image source={userProfile} style={styles.messageImage} />
+          )}
         </View>
       )}
       inverted
@@ -28,7 +55,7 @@ const MyFlatList = ({ messages }) => {
   );
 };
 
- function MessengerApp() {
+function MessengerApp() {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const nextId = useRef(1);
@@ -39,6 +66,7 @@ const MyFlatList = ({ messages }) => {
     const newMessage = {
       id: nextId.current,
       text: inputText.trim(),
+      isUser: true, // Mark as user message
     };
     nextId.current += 1;
 
@@ -48,14 +76,16 @@ const MyFlatList = ({ messages }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-
+      {/* HEADER with other profile picture */}
       <View style={styles.header}>
-        <Text style={styles.text}> Messenger App</Text>
+        <Image source={otherProfile} style={styles.profileImage} />
+        <Text style={styles.text}>Jay-Mhar</Text>
       </View>
 
+      {/* Messages + Input */}
       <KeyboardAvoidingView
         style={styles.innerContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={90}
       >
         <MyFlatList messages={messages} />
@@ -82,12 +112,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
+
+  // HEADER
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
-    borderTopWidth: 5,
-    borderRadius: 1,
+    padding: 15,
+    borderBottomWidth: 1,
     borderColor: '#ccc',
     backgroundColor: '#f9f9f9',
   },
@@ -98,26 +129,53 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   text: {
-    fontSize: 16,
+    fontSize: 18,
+    fontWeight: 'bold',
   },
+
+  // MESSAGE LIST
   innerContainer: {
     flex: 1,
     justifyContent: 'flex-end',
   },
-  messageBubble: {
-    backgroundColor: '#0078fe',
-    padding: 10,
-    marginVertical: 4,
-    marginHorizontal: 12,
-    borderRadius: 12,
+  messageRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    marginVertical: 5,
+    marginHorizontal: 10,
+  },
+  userRow: {
+    justifyContent: 'flex-end',
     alignSelf: 'flex-end',
-    maxWidth: '80%',
-    marginTop: 'auto',
+  },
+  otherRow: {
+    justifyContent: 'flex-start',
+    alignSelf: 'flex-start',
+  },
+  messageBubble: {
+    padding: 10,
+    borderRadius: 12,
+    maxWidth: '70%',
+  },
+  userBubble: {
+    backgroundColor: '#0078fe',
+    marginLeft: 10,
+  },
+  otherBubble: {
+    backgroundColor: '#e5e5ea',
+    marginRight: 8,
   },
   messageText: {
-    color: '#fff',
+    color: '#000',
     fontSize: 16,
   },
+  messageImage: {
+    width: 35,
+    height: 35,
+    borderRadius: 18,
+  },
+
+  // INPUT AREA
   inputContainer: {
     flexDirection: 'row',
     paddingHorizontal: 12,
@@ -129,6 +187,7 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     maxHeight: 100,
+    paddingBottom: 5,
     paddingHorizontal: 12,
     paddingVertical: 8,
     backgroundColor: '#fff',
@@ -151,4 +210,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
+
 export default MessengerApp;

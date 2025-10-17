@@ -5,7 +5,6 @@ import CommentApp from './CommentApp'
  function App() {
   return (
     <SafeAreaView style={{flex: 1}}>
-      <CommentApp/>
     <MessengerApp/>
     </SafeAreaView>
   );
